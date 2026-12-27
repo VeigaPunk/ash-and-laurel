@@ -140,12 +140,12 @@ const ALScreens = (function (D, L, A, F, U) {
       if (out.fee) list += reward('coin', 'Healer’s fee', '−' + out.fee, 'bad');
       if (out.xp) list += reward('spirit', 'Lessons learned', '+' + out.xp);
       if (out.tonics) list += reward('potion', 'Tonics from the healer', '+' + out.tonics);
-      if (!out.exhibition) list += reward('eye', 'You have studied them', '+' + Math.min(L.TUNE.studyMax, g.study) * L.TUNE.studyStep * 100 + '% damage');
+      if (!out.exhibition && g.study) list += reward('eye', 'You have studied them', '+' + Math.min(L.TUNE.studyMax, g.study) * L.TUNE.studyStep * 100 + '% damage');
     }
     list += reward('strike', 'Turns', out.turns + (out.record ? ', your fastest yet' : ''));
     U.mount('result ' + (won ? 'won' : 'lost'), slot('aftermath') + '</div><div class="scroll"><div class="result-head">' +
       (out.crown ? '<span class="medal large" style="--c:' + crown.color + '"><img alt="" src="' + A.emblemUrl(crown.emblem, '#fff1cb') + '"></span>' : '') +
-      '<p class="eyebrow">' + (won ? (out.crown ? crown.name : out.exhibition ? 'For old times’ sake' : foe.name + ' yields') : foe.name + ' wins this time') + '</p><h1>' + (won ? (out.crown ? 'Crown claimed.' : 'Victory.') : 'Bloodied. Still standing.') + '</h1><p>' + line + '</p></div>' +
+      '<p class="eyebrow">' + (won ? (out.crown ? crown.name : out.exhibition ? 'For old times’ sake' : foe.name + ' yields') : (out.yielded ? 'You yield to ' + foe.name : foe.name + ' wins this time')) + '</p><h1>' + (won ? (out.crown ? 'Crown claimed.' : 'Victory.') : out.yielded ? 'Another day, then.' : 'Bloodied. Still standing.') + '</h1><p>' + line + '</p></div>' +
       '<ul class="rewards">' + list + '</ul>' +
       (g.points ? '<section class="card levelup"><div class="card-head"><h3>' + (out.levels ? 'Level ' + g.level : 'Points in hand') + '</h3><span class="badge">' + plural(g.points, 'point') + ' to spend</span></div>' + statGrid(g, 'spend') + '</section>' : '') +
       '</div><footer class="foot">' + (won
@@ -155,9 +155,9 @@ const ALScreens = (function (D, L, A, F, U) {
 
   function ending(g) {
     const r = g.records;
-    U.mount('ending', slot('full') + '</div><div class="ending-text"><p class="eyebrow">The twentieth crown</p><h1>The throne is yours.</h1><p>The Regent of Embers bows, then hands you the broom. Twenty tournaments. Eighty victories. From dust to laurel, ' + (r.losses ? 'with ' + plural(r.losses, 'stop') + ' at the healer’s along the way' : 'and the healer never once got to meet you') + '.</p>' +
+    U.mount('ending', slot('full') + '</div><div class="ending-text"><p class="eyebrow">The twentieth crown</p><h1>The throne is yours, ' + esc(g.name) + '.</h1><p>The Regent of Embers bows, then hands you the broom. Twenty tournaments. Eighty victories. From dust to laurel, ' + (r.losses ? 'with ' + plural(r.losses, 'stop') + ' at the healer’s along the way' : 'and the healer never once got to meet you') + '.</p>' +
       '<ul class="rewards"><li>' + U.icon('strike') + '<span>Turns fought</span><b>' + num(r.turns) + '</b></li><li>' + U.icon('heavy') + '<span>Biggest hit</span><b>' + num(r.biggestHit) + '</b></li><li>' + U.icon('laurel') + '<span>Best streak</span><b>' + r.bestStreak + '</b></li></ul>' +
-      '<p>The crowd will remember <b class="gold">' + esc(g.name) + '</b>. The healer remembers everyone.</p>' + btn('Return to the quarter', 'go:hub', { cls: 'primary big wide' }) + '</div>');
+      btn('Return to the quarter', 'go:hub', { cls: 'primary big wide' }) + '</div>');
   }
 
   return { title, create, hub, shop, crowns, records, champion, result, ending, STYLE_ICON };

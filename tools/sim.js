@@ -48,7 +48,7 @@ function thoughtful(g, b) {
   const quick = value('quick'), heavy = value('heavy'), bow = value('bow'), magic = value('magic');
   const top = Math.max(quick, heavy * .85, bow, magic * (b.spirit > 34 || b.foe.style === 'guard' ? 1 : .9));
   if (top <= 0) return first(g, b, ['advance', 'guard']);
-  const meleePower = L.weaponPower(g.weapon) + g.stats.str * 1.65 + g.stats.agi * .5;
+  const meleePower = L.weaponPower(g.weapon) + g.stats.str * 1.7 + g.stats.agi * .45;
   const rangedPower = Math.max(bow, magic);
   if (!melee && meleePower > rangedPower * 1.05) return 'advance';
   if (!melee && rangedPower <= 0) return 'advance';

@@ -267,8 +267,10 @@ const ALArt = (function () {
   }
   const emblemUrl = (name, color) => toUrl('e' + name + color, 96, (c, s) => emblem(c, name, s / 2, s / 2, s * .44, color));
   const weaponUrl = tier => toUrl('w' + tier, 168, (c, s) => {
-    c.scale(s / 72, s / 72);
-    c.translate(tier === 4 ? 24 : 14, tier === 4 ? 49 : 58);
+    // Fit the whole weapon, pommel to tip, across the diagonal.
+    const tail = tier === 4 ? 27 : tier === 6 ? 17 : 11, long = tail + WEAPON_REACH[tier] + 5, k = s * 1.24 / long;
+    c.translate(s * .06 + tail * k * .71, s * .94 - tail * k * .71);
+    c.scale(k, k);
     c.rotate(-Math.PI / 4 - .06);
     WEAPON[tier](c, .4);
   });

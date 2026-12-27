@@ -46,7 +46,7 @@
   }
   function duelScene() {
     const o = L.opponent(g.progress);
-    return { stage: o.stage, player: myLook(), foe: F.foeLook(o, D), range: 2, floor: .74, zoom: 1.18 };
+    return { stage: o.stage, player: myLook(), foe: F.foeLook(o, D), range: 2, floor: .69, zoom: 1.25 };
   }
 
   const TITLE_PAIR = () => {
@@ -138,7 +138,7 @@
       mode = 'ending';
       document.body.setAttribute('data-mode', mode);
       S.ending(g);
-      mountStage({ stage: 19, solo: 'player', player: myLook(), floor: .42, zoom: 1.1 });
+      mountStage({ stage: 19, solo: 'player', player: myLook(), floor: window.innerHeight < 740 ? .31 : .42 });
       arena.celebrate('player');
       Sound.theme('ending'); Sound.fx('crown');
       return;
@@ -155,7 +155,7 @@
   }
   function line(out, bout) {
     const pick = list => list[(g.records.wins * 7 + g.records.losses * 3 + bout.turn) % list.length];
-    if (bout.yielded) return 'You step out of the ring. Discretion has a small fee.';
+    if (bout.yielded) return 'Discretion has a small fee.';
     if (!out.won) return pick(D.DEFEAT_LINES);
     if (out.crown) return bout.foe.name + ' hands it over with something like relief.';
     if (bout.damageTaken === 0) return 'Not a scratch. The healer sends a disappointed note.';

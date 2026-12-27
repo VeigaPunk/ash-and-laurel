@@ -152,7 +152,7 @@ const ALLogic = (function (D) {
       name: champ ? crown.champion : D.PLACE_WORDS[stage] + ' ' + D.RANKS[bout],
       stage, bout, champ, style, color: crown.color,
       hp: Math.round((56 + stage * 26 + stage * stage * .42 + bout * 9 + (champ ? 10 : 0)) * (champ ? 2.6 : 2.3) * body),
-      power: Math.round((11 + stage * 6.9 - stage * stage * .012 + bout * 1.4) * (champ ? 1.12 : 1) * arm),
+      power: Math.round((11 + stage * 6.9 - stage * stage * .012 + bout * 1.4) * (champ ? 1.09 : 1) * arm),
       agi: 4 + Math.floor(stage * 1.5) + (style === 'nimble' ? 5 : 0),
       def: Math.floor(stage * 1.5) + (style === 'guard' ? 4 : 0),
       embers: 2 + Math.floor(stage / 6) + (champ ? 1 : 0),
@@ -207,7 +207,7 @@ const ALLogic = (function (D) {
       magic, raw,
       armor: magic ? defense(g) * .4 : intent === 'twin' ? defense(g) * .8 : defense(g),
       hits: intent === 'twin' ? 2 : 1,
-      chance: magic ? 1 : clamp(.88 + (foe.agi - g.stats.agi) * .0075 - (intent === 'heavy' ? .04 : 0), .58, .95)
+      chance: magic ? 1 : clamp(.88 + (foe.agi - g.stats.agi) * .0075 - (intent === 'heavy' ? .04 : 0), .68, .95)
     };
   }
 
@@ -226,15 +226,15 @@ const ALLogic = (function (D) {
     let base, chance, armor = foe.def, shield = TUNE.shield;
     const accuracy = clamp(.88 + (s.agi - foe.agi) * .011, .66, .97);
     if (kind === 'quick' || kind === 'heavy') {
-      base = weaponPower(g.weapon) + s.str * 1.65 + s.agi * .5 + (g.level - 1) * .6;
+      base = weaponPower(g.weapon) + s.str * 1.7 + s.agi * .45 + (g.level - 1) * .6;
       chance = accuracy;
       if (kind === 'heavy') { base *= TUNE.heavyMult; chance = Math.max(.55, accuracy + TUNE.heavyAccuracy); shield = TUNE.shieldCracked; }
     } else if (kind === 'bow') {
-      base = 9 + s.agi * 1.7 + g.weapon * 4.5 + (g.level - 1) * .6;
+      base = 9 + s.agi * 1.6 + g.weapon * 4.5 + (g.level - 1) * .6;
       chance = Math.min(.97, accuracy + .05);
       armor = foe.def * .7;
     } else {
-      base = 14 + s.wis * 1.5 + g.weapon * 3 + g.level * .6;
+      base = 14 + s.wis * 1.45 + g.weapon * 3 + g.level * .6;
       chance = 1;
       armor = foe.def * .3;
       shield = TUNE.shieldCracked;
@@ -415,7 +415,7 @@ const ALLogic = (function (D) {
     if (b.phase !== 'over' || b.settled) return null;
     b.settled = true;
     const foe = b.foe, r = g.records, won = b.result === 'won';
-    const out = { won, champ: foe.champ, stage: foe.stage, exhibition: b.exhibition, gold: 0, xp: 0, tonics: 0, fee: 0,
+    const out = { won, champ: foe.champ, stage: foe.stage, exhibition: b.exhibition, yielded: !!b.yielded, gold: 0, xp: 0, tonics: 0, fee: 0,
       levels: 0, turns: b.turn, xpFrom: g.xp, levelFrom: g.level, crown: false, completed: false, record: false };
     if (won) {
       r.wins++;
@@ -445,7 +445,7 @@ const ALLogic = (function (D) {
       r.losses++;
       r.streak = 0;
       if (!b.exhibition) {
-        g.study++;
+        if (!b.yielded && b.turn >= 4) g.study++;
         out.fee = healerFee(g);
         g.gold -= out.fee;
         // Yielding teaches nothing; being beaten does.
