@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#a98d72"><canvas id="c"></canvas>
+<script src="../app/src/main/assets/www/js/data.js"></script><script src="../app/src/main/assets/www/js/logic.js"></script>
+<script src="../app/src/main/assets/www/js/art.js"></script><script src="../app/src/main/assets/www/js/fighter.js"></script>
+<script>
+// Contact sheet for the artist: open in a browser. ?poses, ?champs, ?gear, ?foes, ?weapons
+const mode = location.search.slice(1) || 'poses', cv = document.getElementById('c'), c = cv.getContext('2d');
+const cells = [], g = ALLogic.newGladiator({});
+if (mode === 'poses') Object.keys(ALFighter.POSES).forEach(k => cells.push([k, Object.assign(ALFighter.playerLook(g, ALData), { armor: 3, head: null }), ALFighter.POSES[k], { t: 1, item: /bow/.test(k) ? 'bow' : k === 'drink' ? 'flask' : null, pull: k === 'bowAim' ? 1 : 0, glow: k === 'castOut' ? 1 : 0 }]));
+if (mode === 'champs') for (let i = 0; i < 20; i++) cells.push([ALData.CROWNS[i].champion, ALFighter.foeLook(ALLogic.opponent(i * 4 + 3), ALData), ALFighter.POSES.idle, { t: 1 }]);
+if (mode === 'foes') for (let i = 0; i < 20; i++) { const o = ALLogic.opponent(i * 4 + i % 3); cells.push([o.style, ALFighter.foeLook(o, ALData), ALFighter.POSES.idle, { t: 1 }]); }
+if (mode === 'gear') for (let i = 0; i < 20; i++) cells.push(['tier ' + (i % 10), ALFighter.playerLook(Object.assign({}, g, { armor: i % 10, weapon: i % 10, hair: i % 3, skin: i % 3, color: i % 5 }), ALData), i < 10 ? ALFighter.POSES.idle : ALFighter.POSES.stand, { t: 1 }]);
+const W = 230, H = 250, cols = 6; cv.width = W * cols; cv.height = H * Math.ceil(cells.length / cols);
+cells.forEach((k, i) => { c.save(); c.translate((i % cols) * W + 105, Math.floor(i / cols) * H + 215); c.scale(1.6, 1.6); ALFighter.draw(c, k[1], k[2], k[3]); c.restore(); c.fillStyle = '#201820'; c.font = '14px sans-serif'; c.fillText(k[0], (i % cols) * W + 8, Math.floor(i / cols) * H + 242); });
+</script>

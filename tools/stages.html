@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#222;font:12px sans-serif;color:#ddd}div{display:inline-block;margin:3px}canvas{display:block}</style><body>
+<script src="../app/src/main/assets/www/js/data.js"></script><script src="../app/src/main/assets/www/js/logic.js"></script>
+<script src="../app/src/main/assets/www/js/art.js"></script><script src="../app/src/main/assets/www/js/fighter.js"></script>
+<script src="../app/src/main/assets/www/js/scenery.js"></script><script src="../app/src/main/assets/www/js/arena.js"></script>
+<script>
+// Every arena side by side. ?w=360&h=230
+const q = new URLSearchParams(location.search), w = +q.get('w') || 360, h = +q.get('h') || 230, g = ALLogic.newGladiator({});
+for (let i = +q.get('from') || 0; i < (+q.get('to') || 20); i++) {
+  const d = document.createElement('div'), cv = document.createElement('canvas'); cv.style.cssText = `width:${w}px;height:${h}px`; d.append(cv, ALData.CROWNS[i].name); document.body.append(d);
+  const a = ALArena.create(cv), t = Math.floor(i / 2);
+  a.setScene({ stage: i, range: 1 + i % 3, player: ALFighter.playerLook(Object.assign({}, g, { weapon: t, armor: t }), ALData), foe: ALFighter.foeLook(ALLogic.opponent(i * 4 + (i % 2 ? 3 : 1)), ALData) });
+  for (let k = 0; k < 40; k++) a.update(.05); a.draw();
+}
+</script>
