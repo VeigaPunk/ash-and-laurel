@@ -47,7 +47,7 @@ const ALArena = (function (A, F, S, D) {
 
     /* ---------- geometry ---------- */
     const unit = () => Math.min(L.ground * .0053, L.w * .0036) * (scene.zoom || 1);
-    function gapFor(r) { const max = Math.min(205, L.w / unit() - 92); return r <= 1 ? 70 : r === 2 ? (70 + max) / 2 : max; }
+    function gapFor(r) { const max = Math.min(205, L.w / unit() - 92); return r <= 1 ? 76 : r === 2 ? (76 + max) / 2 : max; }
     function spot(who, r) {
       if (scene.solo) return L.w / 2;
       return L.w / 2 + (who === 'player' ? -1 : 1) * gapFor(r) * unit() / 2;
@@ -468,9 +468,9 @@ const ALArena = (function (A, F, S, D) {
       drawFloats();
     }
 
+    Object.defineProperties(api, { busy: { get: () => busy }, stage: { get: () => scene.stage }, range: { get: () => range } });
     return Object.assign(api, { canvas, setScene, setLook, resize, update, draw, play, after, relax, celebrate, preset,
-      setDim(v) { dim = v; }, setTired(who, on) { if (actors[who]) actors[who].tired = on; }, cheer(v) { excite = Math.min(1, excite + v); },
-      get busy() { return busy; }, get stage() { return scene.stage; }, get range() { return range; } });
+      setDim(v) { dim = v; }, setTired(who, on) { if (actors[who]) actors[who].tired = on; }, cheer(v) { excite = Math.min(1, excite + v); } });
   }
   return { create };
 })(ALArt, ALFighter, ALScenery, ALData);

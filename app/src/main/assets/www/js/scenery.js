@@ -95,8 +95,8 @@ const ALScenery = (function (A) {
       for (let i = 0; i < 12; i++) { const x = (i + r() * .7) * w / 11, hh = u * (46 + r() * 34); c.strokeStyle = c.fillStyle = i % 2 ? far : near; c.lineWidth = u * 2; c.beginPath(); c.moveTo(x, b); c.lineTo(x, b - hh); c.moveTo(x - u * 12, b - hh * .74); c.lineTo(x + u * 12, b - hh * .74); c.moveTo(x - u * 9, b - hh * .5); c.lineTo(x + u * 9, b - hh * .5); c.stroke(); c.lineWidth = u * .7; c.beginPath(); c.moveTo(x, b - hh); c.lineTo(x - u * 22, b); c.moveTo(x, b - hh); c.lineTo(x + u * 22, b); c.stroke(); if (i % 3 === 0) { c.beginPath(); c.moveTo(x - u * 11, b - hh * .73); c.quadraticCurveTo(x, b - hh * .6, x + u * 11, b - hh * .73); c.lineTo(x + u * 8, b - hh * .52); c.quadraticCurveTo(x, b - hh * .44, x - u * 8, b - hh * .52); c.fill(); } }
     },
     hills(c, w, b, u, far, near, r) {
-      hill(c, w, b, u * 48, far, r); hill(c, w, b, u * 30, near, r);
-      for (let i = 0; i < 16; i++) { const x = (i + .5) * w / 16, y = b - u * (15 + Math.sin(i * .8) * 7); c.strokeStyle = A.dark(near, .5); c.lineWidth = u; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + u * 12); c.stroke(); c.fillStyle = A.alpha('#ffd98f', .3); A.disc(c, x, y, u * 6); c.fill(); c.fillStyle = '#ffe3a6'; A.disc(c, x, y, u * 2.2); c.fill(); }
+      hill(c, w, b, u * 74, far, r); hill(c, w, b, u * 50, near, r);
+      for (let i = 0; i < 16; i++) { const x = (i + .5) * w / 16, y = b - u * (30 + Math.sin(i * .8) * 9); c.strokeStyle = A.dark(near, .5); c.lineWidth = u; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + u * 12); c.stroke(); c.fillStyle = A.alpha('#ffd98f', .3); A.disc(c, x, y, u * 6); c.fill(); c.fillStyle = '#ffe3a6'; A.disc(c, x, y, u * 2.2); c.fill(); }
     },
     gears(c, w, b, u, far, near, r) {
       [[.14, 38, 0], [.38, 26, 1], [.64, 46, 0], [.9, 30, 1]].forEach(p => A.emblem(c, 'gear', w * p[0], b - u * p[1] * .62, u * p[1], p[2] ? near : far));
