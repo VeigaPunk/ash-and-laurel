@@ -107,10 +107,10 @@ const ALBattle = (function (D, L, F, U) {
     if (seen) {
       const pick = (id, text, focus) => { if (!lesson && !seen[id]) lesson = { id, text, focus }; };
       if (b.shielded) pick('shield', 'Shield up. A heavy strike cracks it; ember slips past it.', b.stamina >= 24 && b.range === 1 ? 'heavy' : 'magic');
-      if (b.intent === 'shield') pick('free', 'They mean to raise a shield, so this turn is free. Spend it on a heavy strike.', b.stamina >= 24 ? 'heavy' : 'guard');
+      if (b.intent === 'shield') pick('free', 'They will raise a shield: a free turn for you. Strike heavily.', b.stamina >= 24 ? 'heavy' : 'guard');
       if (b.hp < L.maxHp(g) * .5) pick('tonic', 'Bleeding is permitted. A tonic gives back over half your health.', 'potion');
       if (b.range > 1) pick('range', 'Blades reach range 1. They stand at ' + b.range + '. Advance, guard up.', 'advance');
-      if (b.range === 1) pick('quick', 'Below is their next move, always. Now strike: each button shows likely damage and chance to hit.', 'quick');
+      if (b.range === 1) pick('quick', 'Below is their next move. Now strike: buttons show damage and hit chance.', 'quick');
       if (b.stamina < 24) pick('brace', 'Out of breath? Brace restores 24 stamina and softens their next hit.', 'guard');
     }
     const el = $('lesson');

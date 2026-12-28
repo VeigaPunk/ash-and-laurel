@@ -108,7 +108,7 @@
     U.closeAll();
     document.body.setAttribute('data-mode', mode);
     S.champion(o, rematch);
-    mountStage({ stage: o.stage, solo: 'foe', foe: F.foeLook(o, D), floor: .5, zoom: 1.35, spot: true, base: 'idle' });
+    mountStage({ stage: o.stage, solo: 'foe', foe: F.foeLook(o, D), floor: window.innerHeight < 740 ? .45 : .5, zoom: 1.35, spot: true, base: 'idle' });
     Sound.theme('champion', o.stage);
     Sound.fx('rally');
     P.buzz('medium');
