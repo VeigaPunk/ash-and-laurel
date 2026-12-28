@@ -1,0 +1,34 @@
+name: Release
+
+# Publishes the signed APK kept in dist/ as a GitHub release.
+# Runs when the repository is made public, when a version tag (v1.0.0) is
+# pushed, or by hand from the Actions tab.
+on:
+  public:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the APK against its recorded checksum
+        run: cd dist && sha256sum --check SHA256SUMS
+      - name: Publish any version in dist/ that has no release yet
+        run: |
+          for apk in dist/ash-and-laurel-*.apk; do
+            VERSION="$(basename "$apk" .apk)"; VERSION="${VERSION#ash-and-laurel-}"
+            if gh release view "v$VERSION" >/dev/null 2>&1; then
+              echo "v$VERSION is already published"
+            else
+              gh release create "v$VERSION" "$apk" --target "$GITHUB_SHA" \
+                --title "Ash & Laurel $VERSION" --notes-file "docs/release-notes/$VERSION.md"
+            fi
+          done
