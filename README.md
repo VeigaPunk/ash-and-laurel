@@ -11,12 +11,16 @@ costs a small healer's fee and nothing else.
 - Every picture is drawn in code and every sound is synthesised at run time. There are no image, audio or font files apart from the launcher icon.
 - Android 7.0 (API 24) and newer. Portrait.
 
+![Title, the quarter, a champion bout, a champion's card and the smithy](docs/screens.jpg)
+
+The signed APK is on the [releases page](../../releases/latest).
+
 ## Playing
 
 | Action | What it does |
 | --- | --- |
 | Quick strike | Reliable, returns 6 stamina. Range 1. |
-| Heavy strike | Costs 24 stamina, hits hard, cracks a raised shield. Range 1. |
+| Heavy strike | Costs 24 stamina, hits hard, cracks a raised shield. A miss leaves you off balance and the reply lands a third harder. Range 1. |
 | Arrow | Any range, limited arrows (more with Finesse). |
 | Ember bolt | 10 spirit, never misses, slips past armor. |
 | Mend | 14 spirit for health. |
@@ -81,3 +85,14 @@ node tools/play.js            # needs Playwright; set PLAYWRIGHT to its path
 
 All balance numbers live in `TUNE`, `opponent()` and `preview()` in `logic.js`.
 Change them, then run the simulation.
+
+The release APK has been checked by building, signature verification and a full
+play-through of the same web files in headless Chromium at phone and tablet
+sizes. It was built on a machine with no emulator, so reports from real devices
+are welcome.
+
+## Origins
+
+Ash & Laurel began as a browser game in the MAGGA arcade collection. This is its
+Android edition, rebuilt for touch with new art, sound and rules additions. All
+names, art and audio are original to this project.
