@@ -22,6 +22,7 @@ const ALLogic = (function (D) {
     shieldCracked: .85,    // ... when the blow is heavy or made of ember
     openAccuracy: .12, openDamage: 1.3,
     heavyCost: 24, heavyMult: 1.75, heavyAccuracy: -.12,
+    offBalance: 1.3,       // a missed heavy strike makes the answering blow this much worse
     quickGain: 6, braceStamina: 24, braceSpirit: 5, turnStamina: 3, turnSpirit: 1,
     boltCost: 10, mendCost: 14,
     tonicHeal: .55, tonicPrice: 30,
@@ -170,7 +171,7 @@ const ALLogic = (function (D) {
       hp: maxHp(g), stamina: maxStamina(g), spirit: maxSpirit(g), arrows: maxArrows(g),
       foeHp: foe.hp, foeEmbers: foe.embers,
       range: 2, turn: 0, phase: 'player',       // player | enemy | over
-      braced: false, open: false, shielded: false, rallied: false,
+      braced: false, open: false, shielded: false, rallied: false, offBalance: false,
       tonicsUsed: 0, intent: null,
       study: exhibition ? 0 : Math.min(TUNE.studyMax, g.study),
       damageDealt: 0, damageTaken: 0, result: null
@@ -202,7 +203,7 @@ const ALLogic = (function (D) {
     const foe = b.foe;
     const mult = intent === 'heavy' ? 1.9 : intent === 'twin' ? .62 : intent === 'arrow' ? .95 : 1;
     const magic = intent === 'ember';
-    const raw = foe.power * mult * (b.rallied ? TUNE.rallyPower : 1) * restlessness(b) + (magic ? 5 : 0);
+    const raw = foe.power * mult * (b.rallied ? TUNE.rallyPower : 1) * (b.offBalance ? TUNE.offBalance : 1) * restlessness(b) + (magic ? 5 : 0);
     return {
       magic, raw,
       armor: magic ? defense(g) * .4 : intent === 'twin' ? defense(g) * .8 : defense(g),
@@ -320,9 +321,14 @@ const ALLogic = (function (D) {
         ev.log = (ev.crit ? 'Critical! ' : '') + label + (ev.shielded ? (ev.cracked ? ' cracks the shield for ' : ' thuds off the shield for ') : ' lands for ') + ev.damage + '.';
       } else {
         r.misses++;
-        ev.log = kind === 'bow' ? 'The arrow visits the third row.' : 'Your swing finds only warm arena air.';
+        ev.log = kind === 'bow' ? 'The arrow visits the third row.' : kind === 'heavy' ? 'Your heavy swing finds only warm arena air.' : 'Your swing finds only warm arena air.';
       }
       events.push(ev);
+      // Missing with everything you have costs your footing for the reply.
+      if (!ev.hit && kind === 'heavy' && ATTACKING[b.intent]) {
+        b.offBalance = true;
+        events.push({ type: 'offbalance', who: 'player', log: 'The miss drags you off balance.' });
+      }
       b.open = false;
     }
     b.shielded = false;
@@ -393,6 +399,7 @@ const ALLogic = (function (D) {
       return events;
     }
     b.braced = false;
+    b.offBalance = false;
     b.stamina = Math.min(maxStamina(g), b.stamina + TUNE.turnStamina);
     b.spirit = Math.min(maxSpirit(g), b.spirit + TUNE.turnSpirit);
     if (b.turn === TUNE.restlessTurn) events.push({ type: 'restless', who: 'foe', log: 'The crowd grows restless. ' + foe.name + ' obliges.' });

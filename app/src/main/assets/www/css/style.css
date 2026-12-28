@@ -114,7 +114,7 @@ fieldset { border: 0; padding: 0 .5rem; margin-bottom: .5rem; } legend, .field >
 .chip { min-height: 3rem; padding: 0 .75rem; border-radius: .5rem; border: 1px solid var(--line); background: var(--panel); font-size: .875rem; font-weight: 500; } .chips.four .chip { padding: 0 .25rem; } .chip.on { border-color: var(--gold); background: #3a3327; color: var(--gold-hi); font-weight: 700; }
 .field { display: block; margin-bottom: .75rem; } .name-row { display: flex; margin-top: .25rem; }
 #name { flex: 1; min-width: 0; height: 3rem; border-radius: .5rem; border: 1px solid var(--line); background: #15141b; padding: 0 .875rem; font: 700 1.125rem var(--serif); -webkit-user-select: text; user-select: text; } .name-row .icon-btn { margin-left: .5rem; background: var(--panel-hi); }
-.points { margin-bottom: .5rem; color: var(--muted); } .points b { color: var(--gold-hi); }
+.points { margin: .7rem 0 .5rem; color: var(--muted); } .points b { color: var(--gold-hi); }
 
 .stats { display: grid; grid-template-columns: 1fr 1fr; grid-gap: .5rem; } .create .stats { grid-template-columns: 1fr; margin-bottom: .75rem; }
 .stat { display: flex; align-items: center; min-height: 3.375rem; padding: .25rem .25rem .25rem .75rem; background: #1c1c26; border: 1px solid #3a3846; border-radius: .5rem; }

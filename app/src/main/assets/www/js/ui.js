@@ -80,7 +80,7 @@ const ALUI = (function (D, L, A, icon) {
   /* ---------- dialogs ---------- */
   function confirm(title, text, yes, act, opts) {
     const o = Object.assign({ no: 'Never mind', danger: false }, opts);
-    open('<h2>' + title + '</h2><p>' + text + '</p><div class="stack">' + btn(yes, act, { cls: o.danger ? 'danger wide' : 'primary wide' }) + btn(o.no, 'close', { cls: 'wide' }) + '</div>', { cls: 'small' });
+    open('<h2>' + title + '</h2><p>' + text + '</p><div class="stack">' + btn(yes, act, { cls: o.danger ? 'danger wide' : o.stay ? 'wide' : 'primary wide' }) + btn(o.no, 'close', { cls: o.stay ? 'primary wide' : 'wide' }) + '</div>', { cls: 'small' });
   }
 
   function handbook() {

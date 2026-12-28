@@ -267,7 +267,7 @@ const ALData = (function () {
   // Order is the original key order (1 to 9); the touch grid has its own layout in ui.js.
   const ACTIONS = [
     { id: 'quick', name: 'Quick strike', help: 'Reliable. Gives back 6 stamina.' },
-    { id: 'heavy', name: 'Heavy strike', help: 'Costs 24 stamina. Hits hard, cracks raised shields.' },
+    { id: 'heavy', name: 'Heavy strike', help: 'Costs 24 stamina. Hits hard, cracks raised shields. A miss leaves you off balance.' },
     { id: 'bow', name: 'Loose arrow', help: 'Works at any range while arrows last.' },
     { id: 'magic', name: 'Ember bolt', help: 'Never misses. Ignores most armor.' },
     { id: 'advance', name: 'Advance', help: 'Close in behind your guard.' },
@@ -293,7 +293,7 @@ const ALData = (function () {
     { icon: 'advance', title: 'Mind the range', text: 'Blades need range 1. Advancing closes the gap behind your guard. Arrows and ember reach from anywhere.' },
     { icon: 'eye', title: 'Read the tell', text: 'Your opponent’s next move is always on show, with the damage it is likely to do. Nobody in this empire can keep a secret.' },
     { icon: 'guard', title: 'Brace is a weapon', text: 'It softens the next hit by 62%, and returns 24 stamina and 5 spirit. Brace against a heavy strike and they stumble: your next blow lands harder.' },
-    { icon: 'heavy', title: 'Spend stamina well', text: 'Quick strikes return 6 stamina. Heavy strikes cost 24 and crack a raised shield. Openings are what heavy strikes are for.' },
+    { icon: 'heavy', title: 'Spend stamina well', text: 'Quick strikes return 6 stamina. Heavy strikes cost 24 and crack a raised shield, but a heavy miss drags you off balance and the reply lands a third harder. Openings are what heavy strikes are for.' },
     { icon: 'magic', title: 'Ember and mending', text: 'A bolt costs 10 spirit, never misses and slips past armor. Mending costs 14 and is worth more the more Spirit you have.' },
     { icon: 'bow', title: 'Arrows are counted', text: 'You carry five, and more as your Finesse grows. They are gathered up between bouts by someone patient.' },
     { icon: 'potion', title: 'Tonics', text: 'Each restores 55% of your health. Carry five, drink at most two in a bout; the marshals do count.' },

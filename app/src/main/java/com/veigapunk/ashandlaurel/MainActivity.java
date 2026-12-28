@@ -195,7 +195,9 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (web != null) {
             web.removeJavascriptInterface("AndroidBridge");
-            ((ViewGroup) web.getParent()).removeView(web);
+            if (web.getParent() instanceof ViewGroup) {
+                ((ViewGroup) web.getParent()).removeView(web);
+            }
             web.destroy();
             web = null;
         }

@@ -241,7 +241,7 @@
       case 'champion': go(pending && pending.rematch ? 'crowns' : 'hub'); return true;
       case 'result': case 'ending': case 'shop': case 'crowns': case 'records': go('hub'); return true;
       case 'hub': save(); go('title'); return true;
-      default: U.confirm('Leave the arena?', 'Your story is saved. The sand will still be warm.', 'Leave', 'exit-confirm', { no: 'Stay' }); return true;
+      default: U.confirm('Leave the arena?', 'Your story is saved. The sand will still be warm.', 'Leave', 'exit-confirm', { no: 'Stay', stay: true }); return true;
     }
   }
 

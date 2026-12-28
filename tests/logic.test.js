@@ -145,3 +145,24 @@ test('the smithy respects gold, gates and ownership', () => {
 test('points are spent one at a time on real stats', () => {
   const g = fresh({ points: 1 }); assert.equal(L.spendPoint(g, 'luck'), false); assert.equal(L.spendPoint(g, 'vit'), true); assert.equal(g.stats.vit, 7); assert.equal(L.spendPoint(g, 'vit'), false);
 });
+
+test('a missed heavy strike leaves you off balance for the reply only', () => {
+  // The second opponent opens with a strike at range 1; find a seed where the heavy swing misses.
+  const r = until(seed => {
+    const g = fresh({ seed }), b = bout(g, 1);
+    b.range = 1; L.plan(b);
+    const calm = L.intentDamage(g, b);
+    const events = L.playerAct(g, b, 'heavy');
+    return { g, b, events, calm };
+  }, x => x.events.some(e => e.type === 'attack' && !e.hit) && x.b.phase === 'enemy');
+  assert.ok(r.events.some(e => e.type === 'offbalance'), 'the miss is announced');
+  assert.equal(r.b.offBalance, true);
+  assert.ok(L.intentDamage(r.g, r.b) > r.calm, 'the reply is forecast to land harder');
+  L.enemyAct(r.g, r.b);
+  assert.equal(r.b.offBalance, false, 'footing returns after the reply');
+
+  // A heavy strike that lands never costs your footing.
+  const hit = until(seed => { const g = fresh({ seed }), b = bout(g, 1); b.range = 1; L.plan(b); return { b, events: L.playerAct(g, b, 'heavy') }; },
+    x => x.events.some(e => e.type === 'attack' && e.hit) && x.b.phase === 'enemy');
+  assert.equal(hit.b.offBalance, false);
+});

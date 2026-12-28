@@ -83,9 +83,10 @@ const ALScreens = (function (D, L, A, F, U) {
       const delta = o.state === 'equipped' ? '' : '<em class="' + (o.delta > 0 ? 'up' : 'down') + '">' + (o.delta > 0 ? '+' : '−') + Math.abs(o.delta) + '</em>';
       const button = o.state === 'equipped' ? '<span class="worn">' + icon('check') + 'Equipped</span>'
         : o.state === 'owned' ? btn('Equip', 'gear:' + kind + t)
+        : o.delta < 0 && (o.state === 'buy' || o.state === 'poor') ? '<span class="locked">Outclassed</span>'
         : o.state === 'locked' ? '<span class="locked">' + icon('lock') + 'After ' + plural(o.crowns, 'crown') + '</span>'
         : btn(num(o.price), 'gear:' + kind + t, { cls: o.state === 'buy' ? 'primary' : 'poor', icon: 'coin', label: 'Buy ' + item.name + ' for ' + o.price + ' gold' });
-      return '<li class="item ' + o.state + '"><img alt="" src="' + pic + '"><div><h3>' + item.name + '</h3><p>' + item.note + '</p><span class="val">' + word + ' ' + o.value + delta + (o.state === 'poor' ? '<i>' + num(o.price - g.gold) + ' gold short</i>' : '') + '</span></div>' + button + '</li>';
+      return '<li class="item ' + o.state + '"><img alt="" src="' + pic + '"><div><h3>' + item.name + '</h3><p>' + item.note + '</p><span class="val">' + word + ' ' + o.value + delta + (o.state === 'poor' && o.delta > 0 ? '<i>' + num(o.price - g.gold) + ' gold short</i>' : '') + '</span></div>' + button + '</li>';
     }).join('');
     U.mount('shop', header(g) + '<div class="scroll">' + heading('Honest steel. Questionable warranties.', 'The Ashen Smithy') +
       '<section class="card tonic-card"><span class="disc big">' + icon('potion') + '</span><div><h3>Restorative tonic</h3><p>Heals ' + L.tonicAmount(g) + '. Two to a bout.</p><span class="flasks">' + [0, 1, 2, 3, 4].map(i => '<i class="' + (i < g.potions ? 'on' : '') + '"></i>').join('') + '</span></div>' +

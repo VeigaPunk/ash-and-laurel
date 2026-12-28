@@ -47,7 +47,7 @@ const ALArena = (function (A, F, S, D) {
 
     /* ---------- geometry ---------- */
     const unit = () => Math.min(L.ground * .0053, L.w * .0036) * (scene.zoom || 1);
-    function gapFor(r) { const max = Math.min(205, L.w / unit() - 92); return r <= 1 ? 76 : r === 2 ? (76 + max) / 2 : max; }
+    function gapFor(r) { const max = Math.min(205, L.w / unit() - 92), near = Math.max(76, Math.min(96, max - 44)); return r <= 1 ? near : r === 2 ? (near + max) / 2 : max; }
     function spot(who, r) {
       if (scene.solo) return L.w / 2;
       return L.w / 2 + (who === 'player' ? -1 : 1) * gapFor(r) * unit() / 2;
@@ -311,6 +311,10 @@ const ALArena = (function (A, F, S, D) {
           floater(a, 'Open!', '#ffd76a', 17); cue('open', ev); hooks.impact(ev);
           run(a, [[.14, 'hurt', 'out'], [.3, 'hurt'], [.2, 'idle']]);
           return after(.35, next);
+        case 'offbalance':
+          floater(a, 'Off balance', '#ff9d8a', 15);
+          run(a, [[.14, 'hurt', 'out'], [.22, 'hurt'], [.16, 'idle']]);
+          return after(.3, next);
         case 'rally':
           cue('rally', ev); motes(a, '#ffb35c', 30); floater(a, 'Second wind', '#ffb98a', 18);
           run(a, [[.2, 'cheerLow', 'out'], [.3, 'cheerUp'], [.25, 'cheerLow'], [.2, 'idle']]);
