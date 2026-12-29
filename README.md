@@ -33,6 +33,15 @@ damage. The two numbers on an attack button are average damage and chance to hit
 The back gesture closes dialogs, pauses a bout, or steps back a screen. With a
 keyboard, 1 to 9 act and Escape goes back.
 
+## iPhone and iPad
+
+The same game runs on iOS 16 and newer from `ios/`: a small Swift app around the web files the Android app bundles.
+It is not on the App Store. Install the `.ipa` with [SideStore](https://sidestore.io), AltStore or Sideloadly, which
+sign it with your own Apple ID. With a free Apple ID the signature lasts 7 days, and SideStore and AltStore renew it.
+
+The `iOS` workflow builds the `.ipa` on a GitHub Mac (artifact `ash-and-laurel-ipa`), checks it and plays the game in an iPhone
+simulator. It has not been tried on a physical iPhone yet.
+
 ## Building
 
 JDK 17 or newer (CI uses 21) and the Android SDK with platform 36.

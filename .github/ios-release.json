@@ -1,0 +1,9 @@
+{
+  "tag": "v1.0.0",
+  "title": "Ash & Laurel 1.0.0",
+  "file": "ash-and-laurel-1.0.0.ipa",
+  "run": 52384363597,
+  "artifact": "ash-and-laurel-ipa",
+  "sha256": "4f77f9f2eb7671c714226ad58af11ccc3fdf323db665f817e90f014d47d9af68",
+  "notes": "## iPhone\n\n`ash-and-laurel-1.0.0.ipa` is the iPhone and iPad version, for iOS 16.0 or later. Install it with SideStore, AltStore or Sideloadly, which sign it with your own Apple ID; with a free Apple ID it has to be refreshed every 7 days. It was tested on the iPhone simulator, not yet on a real iPhone.\n\nSHA-256: `4f77f9f2eb7671c714226ad58af11ccc3fdf323db665f817e90f014d47d9af68`\n"
+}
