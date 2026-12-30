@@ -13,7 +13,7 @@ costs a small healer's fee and nothing else.
 
 ![Title, the quarter, a champion bout, a champion's card and the smithy](docs/screens.jpg)
 
-Download the signed APK: [ash-and-laurel-1.0.0.apk](dist/ash-and-laurel-1.0.0.apk) (checksum in `dist/SHA256SUMS`).
+Download the signed APK: [ash-and-laurel-1.0.1.apk](dist/ash-and-laurel-1.0.1.apk) (checksum in `dist/SHA256SUMS`).
 
 ## Playing
 
