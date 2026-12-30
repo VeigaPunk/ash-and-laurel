@@ -24,7 +24,7 @@ const ALBattle = (function (D, L, F, U) {
       '<section class="plates"><div class="plate me"><b class="name">' + esc(g.name) + '</b><div id="p-hp"></div><div id="p-st"></div><div id="p-sp"></div></div>' +
       '<div class="plate foe"><b class="name' + (o.name.length > 17 ? ' long' : '') + '">' + esc(o.name) + '</b><div id="f-hp"></div><div class="states" id="f-state"></div></div></section>' +
       '<section class="arena"><div id="slot"></div><div id="lesson" hidden></div><div class="range" id="range"></div><div class="move" id="move"></div></section>' +
-      '<section class="tell" id="tell" aria-live="polite"></section><section class="log" id="log" aria-live="polite"></section>' +
+      '<section class="tell" id="tell"></section><div class="sr-only" id="tell-live" role="status" aria-live="polite"></div><section class="log" id="log" role="log" aria-live="polite" aria-relevant="additions"></section>' +
       '<section class="grid" id="grid">' + GRID.map(k => '<button type="button" class="act ' + KIND[k] + '" id="act-' + k + '" data-act="play:' + k + '"><span class="act-top">' + icon(k) + '<em></em></span><b>' + NAME[k] + '</b><small></small></button>').join('') + '</section>');
     ['p-hp', 'p-st', 'p-sp', 'f-hp'].forEach((id, i) => { $(id).innerHTML = meter(['hp', 'st', 'sp', 'hp foe'][i], 1, 1, ''); });
     write('The gates open. ' + o.name + ' waits at range 2.');
@@ -43,7 +43,11 @@ const ALBattle = (function (D, L, F, U) {
     logs.unshift(text);
     logs = logs.slice(0, 5);
     const el = $('log');
-    if (el) el.innerHTML = logs.map(t => '<p>' + esc(t) + '</p>').join('');
+    if (!el) return;
+    const p = document.createElement('p');
+    p.textContent = text;
+    el.insertBefore(p, el.firstChild);
+    if (el.children.length > 5) el.removeChild(el.lastChild);
   }
 
   function bars() {
@@ -68,19 +72,24 @@ const ALBattle = (function (D, L, F, U) {
     return { why, cost, sub };
   }
 
-  function refresh() {
+  function grid() {
     if (!live || !$('grid')) return;
-    bars();
     const mine = b.phase === 'player' && !arena.busy;
-    $('turns').innerHTML = '<small>Turn</small><b>' + (b.turn + (mine ? 1 : 0)) + '</b>';
     $('grid').classList.toggle('waiting', !mine);
-    if (mine) GRID.forEach(k => {
-      const el = $('act-' + k), d = detail(k), off = !!d.why && d.why !== 'Wait';
+    GRID.forEach(k => {
+      const el = $('act-' + k), d = detail(k), off = !mine || (!!d.why && d.why !== 'Wait');
       el.disabled = off;
       el.classList.toggle('hint', !!lesson && lesson.focus === k && !off);
       el.querySelector('em').textContent = d.cost;
       el.querySelector('small').textContent = d.sub;
     });
+  }
+  function refresh() {
+    if (!live || !$('grid')) return;
+    bars();
+    const mine = b.phase === 'player' && !arena.busy;
+    $('turns').innerHTML = '<small>Turn</small><b>' + (b.turn + (mine ? 1 : 0)) + '</b>';
+    grid();
     range();
     const move = $('move');
     move.textContent = b.phase === 'over' ? '' : mine ? 'Your move' : 'Their move';
@@ -96,9 +105,12 @@ const ALBattle = (function (D, L, F, U) {
   function tell() {
     const i = b.intent, info = D.INTENTS[i], dmg = L.intentDamage(g, b);
     const advice = b.shielded ? 'Shield raised: crack it with a heavy strike, or cast.' : b.open ? 'Off balance! Your next attack hits a third harder.' : dmg >= b.hp ? 'That could finish you. Brace, mend, or finish first.' : info.advice;
+    const word = { advance: 'advance', strike: 'strike', heavy: 'strike heavily', twin: 'strike twice', arrow: 'loose an arrow', ember: 'cast ember', shield: 'raise a shield', stepback: 'step back', gather: 'gather embers' }[i];
     const el = $('tell');
     el.className = 'tell ' + (DANGER[i] || 'calm') + (dmg >= b.hp ? ' deadly' : '');
-    el.innerHTML = '<span class="disc">' + icon(i) + '</span><div><b><small>Next, they</small> ' + { advance: 'advance', strike: 'strike', heavy: 'strike heavily', twin: 'strike twice', arrow: 'loose an arrow', ember: 'cast ember', shield: 'raise a shield', stepback: 'step back', gather: 'gather embers' }[i] + '</b><p>' + advice + '</p></div>' + (dmg ? '<strong aria-label="about ' + dmg + ' damage">' + dmg + '<small>damage</small></strong>' : '<strong class="none"><small>no blow</small></strong>');
+    el.innerHTML = '<span class="disc">' + icon(i) + '</span><div><b><small>Next, they</small> ' + word + '</b><p>' + advice + '</p></div>' + (dmg ? '<strong aria-label="about ' + dmg + ' damage">' + dmg + '<small>damage</small></strong>' : '<strong class="none"><small>no blow</small></strong>');
+    const liveEl = $('tell-live'), summary = 'Next, they ' + word + (dmg ? ' for about ' + dmg + ' damage.' : ', no blow.');
+    if (liveEl && liveEl.textContent !== summary) liveEl.textContent = summary;
   }
 
   /* ---------- first-bout lessons ---------- */
@@ -116,7 +128,7 @@ const ALBattle = (function (D, L, F, U) {
     const el = $('lesson');
     el.hidden = !lesson;
     el.innerHTML = lesson ? '<p>' + lesson.text + '</p>' + btn('Skip', 'skip-lessons', { cls: 'slim', label: 'Skip lessons' }) : '';
-    GRID.forEach(k => $('act-' + k).classList.toggle('hint', !!lesson && lesson.focus === k));
+    GRID.forEach(k => $('act-' + k).classList.toggle('hint', !!lesson && lesson.focus === k && !$('act-' + k).disabled));
   }
   function skipLessons() { seen = null; g.lessons = true; hooks.save(); refresh(); }
 
@@ -151,13 +163,13 @@ const ALBattle = (function (D, L, F, U) {
   }
   function act(events, done) {
     arena.play(events, {
-      begin(ev) { if (ev.type !== 'attack') write(ev.log); },
+      begin(ev) { if (ev.type !== 'attack') write(ev.log); if (ev.type === 'offbalance') tell(); },
       impact(ev) {
         if (!live) return;
         if (ev.type === 'attack') { write(ev.log); if (ev.who === 'player') shown.foeHp = ev.hp; else shown.hp = ev.hp; }
         if (ev.type === 'heal') shown.hp = ev.hp;
         if (ev.type === 'move') range();
-        bars(); states();
+        bars(); states(); grid();
       }
     }, () => { if (live) done(); });
   }

@@ -1,5 +1,5 @@
 'use strict';
-const test = require('node:test'), assert = require('node:assert/strict');
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const D = require('../app/src/main/assets/www/js/data.js');
 const L = require('../app/src/main/assets/www/js/logic.js');
 
@@ -165,4 +165,22 @@ test('a missed heavy strike leaves you off balance for the reply only', () => {
   const hit = until(seed => { const g = fresh({ seed }), b = bout(g, 1); b.range = 1; L.plan(b); return { b, events: L.playerAct(g, b, 'heavy') }; },
     x => x.events.some(e => e.type === 'attack' && e.hit) && x.b.phase === 'enemy');
   assert.equal(hit.b.offBalance, false);
+});
+
+test('the study bonus shows a whole percentage on the quarter and result screens', () => {
+  let html = '';
+  const noop = () => '';
+  const U = { btn: noop, iconBtn: noop, icon: noop, esc: String, num: String, plural: (n, one) => n + ' ' + one, heading: noop, meter: noop, rule: '', mount: (cls, h) => { html = h; } };
+  const box = { ALData: D, ALLogic: L, ALArt: { emblemUrl: noop, weaponUrl: noop }, ALFighter: { armorUrl: noop }, ALUI: U };
+  const code = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/www/js/screens.js'), 'utf8');
+  const S = vm.runInNewContext(code + '\nALScreens;', box), g = fresh({ study: 3, progress: 5 }), foe = L.opponent(g.progress);
+  S.hub(g);
+  assert.ok(html.includes('You have studied them: +15% damage.'), 'quarter card shows +15%');
+  S.result(g, { won: false, exhibition: false, fee: 10, xp: 0, tonics: 0, turns: 6, record: false }, foe, 'A line.');
+  assert.ok(html.includes('<b>+15% damage</b>'), 'result screen shows +15%');
+  for (let study = 1; study <= 9; study++) {
+    S.hub(Object.assign({}, g, { study }));
+    const m = html.match(/studied them: \+([^%]+)% damage/);
+    assert.ok(m && /^\d+$/.test(m[1]), 'whole number for study ' + study + ': ' + (m && m[1]));
+  }
 });

@@ -14,7 +14,7 @@ const ALPlatform = (function () {
     try { return window.localStorage.getItem(PREFIX + key); } catch (e) { return memory[key] || null; }
   }
   function save(key, value) {
-    try { if (native) { native.save(key, value); return true; } } catch (e) { /* fall through */ }
+    try { if (native) return native.save(key, value) !== false; } catch (e) { /* fall through */ }
     try { window.localStorage.setItem(PREFIX + key, value); return true; } catch (e) { memory[key] = value; return false; }
   }
   // kinds: tick, medium, heavy, victory, defeat

@@ -26,7 +26,7 @@ const ALScreens = (function (D, L, A, F, U) {
   /* ---------- creation ---------- */
   function create(d) {
     const stat = k => '<div class="stat"><div class="stat-text"><b>' + D.STATS[k].name + '</b><small>' + D.STATS[k].desc + '</small></div>' +
-      iconBtn('minus', 'draft-minus:' + k, 'Less ' + D.STATS[k].name, d.stats[k] <= 4 ? 'off' : '') + '<strong>' + d.stats[k] + '</strong>' + iconBtn('plus', 'draft-plus:' + k, 'More ' + D.STATS[k].name, d.points < 1 ? 'off' : '') + '</div>';
+      iconBtn('minus', 'draft-minus:' + k, 'Less ' + D.STATS[k].name, d.stats[k] <= 4 ? 'off' : '', d.stats[k] <= 4) + '<strong>' + d.stats[k] + '</strong>' + iconBtn('plus', 'draft-plus:' + k, 'More ' + D.STATS[k].name, d.points < 1 ? 'off' : '', d.points < 1) + '</div>';
     const choice = (act, i, on, label, inner, style) => '<button type="button" class="swatch' + (on ? ' on' : '') + '" data-act="' + act + ':' + i + '" aria-label="' + label + '" aria-pressed="' + on + '"' + (style ? ' style="' + style + '"' : '') + '>' + inner + '</button>';
     U.mount('create', '<header class="bar">' + iconBtn('back', 'back', 'Back') + '<div class="bar-title"><p class="eyebrow">Every legend starts unremarkable</p><h2>Make your challenger</h2></div></header>' +
       '<div class="scroll"><div class="create-top">' + slot('preview') + '</div></div>' +
@@ -64,7 +64,7 @@ const ALScreens = (function (D, L, A, F, U) {
       ? '<div class="next"><p class="eyebrow">A story worthy of the stones</p><h2>Twenty crowns. One name.</h2><p>The throne is yours and it is not very comfortable. Any champion will grant you a rematch from the Crowns page.</p>' + btn('Choose a rematch', 'go:crowns', { cls: 'primary big wide', icon: 'crown' }) + '</div>'
       : '<div class="next"><div class="next-head"><div><p class="eyebrow">' + (o.champ ? 'Champion bout' : 'Qualifying bout ' + (o.bout + 1) + ' of 3') + '</p><h2>' + o.name + '</h2></div>' + pips(o.bout) + '</div>' +
         '<p class="traits"><span class="tag-chip">' + icon(STYLE_ICON[o.style]) + D.STYLES[o.style].name + '</span><span>' + icon('heart') + o.hp + '</span><span>' + icon('strike') + 'hits for ' + Math.max(1, o.power - L.defense(g)) + '</span></p>' +
-        '<p class="tell-line">' + D.STYLES[o.style].tell + (g.study ? ' <b>You have studied them: +' + Math.min(L.TUNE.studyMax, g.study) * L.TUNE.studyStep * 100 + '% damage.</b>' : '') + '</p>' +
+        '<p class="tell-line">' + D.STYLES[o.style].tell + (g.study ? ' <b>You have studied them: +' + Math.round(Math.min(L.TUNE.studyMax, g.study) * L.TUNE.studyStep * 100) + '% damage.</b>' : '') + '</p>' +
         btn(o.champ ? 'Face the champion' : 'Enter the arena', 'fight', { cls: 'primary big wide', icon: 'strike' }) + '</div>';
     U.mount('hub', header(g) + '<div class="scroll"><section class="card arena-card">' + slot('duel') + '<div class="plaque"><img alt="" src="' + A.emblemUrl(crown.emblem, '#f3dfae') + '"><span><b>' + crown.name + '</b><small>' + crown.place + '</small></span></div></div>' + card + '</section>' +
       '<section class="card"><div class="card-head"><h3>Your fighting chance</h3>' + (g.points ? '<span class="badge">' + plural(g.points, 'point') + ' to spend</span>' : '<span class="fine">' + g.xp + '/' + L.nextXp(g) + ' to level ' + (g.level + 1) + '</span>') + '</div>' + statGrid(g, 'spend') +
@@ -141,7 +141,7 @@ const ALScreens = (function (D, L, A, F, U) {
       if (out.fee) list += reward('coin', 'Healer’s fee', '−' + out.fee, 'bad');
       if (out.xp) list += reward('spirit', 'Lessons learned', '+' + out.xp);
       if (out.tonics) list += reward('potion', 'Tonics from the healer', '+' + out.tonics);
-      if (!out.exhibition && g.study) list += reward('eye', 'You have studied them', '+' + Math.min(L.TUNE.studyMax, g.study) * L.TUNE.studyStep * 100 + '% damage');
+      if (!out.exhibition && g.study) list += reward('eye', 'You have studied them', '+' + Math.round(Math.min(L.TUNE.studyMax, g.study) * L.TUNE.studyStep * 100) + '% damage');
     }
     list += reward('strike', 'Turns', out.turns + (out.record ? ', your fastest yet' : ''));
     U.mount('result ' + (won ? 'won' : 'lost'), slot('aftermath') + '</div><div class="scroll"><div class="result-head">' +

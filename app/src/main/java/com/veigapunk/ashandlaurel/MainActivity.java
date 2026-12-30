@@ -2,6 +2,7 @@ package com.veigapunk.ashandlaurel;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
@@ -79,9 +80,9 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setSupportZoom(false);
+        s.setSupportZoom(false); // no pinch zoom; system text size scales text up to 1.3x
         s.setBuiltInZoomControls(false);
-        s.setTextZoom(100);
+        s.setTextZoom(textZoom());
         s.setAllowFileAccess(false); // android_asset stays readable without it
         s.setAllowContentAccess(false);
         s.setBlockNetworkLoads(true);
@@ -140,6 +141,10 @@ public class MainActivity extends Activity {
                 b = cut.getSafeInsetBottom();
                 l = cut.getSafeInsetLeft();
             }
+            if (Build.VERSION.SDK_INT >= 29) {
+                Insets gesture = insets.getMandatorySystemGestureInsets();
+                b = Math.max(b, Math.min(gesture.bottom, Math.round(24 * density)));
+            }
         }
         top = t / density;
         right = r / density;
@@ -148,8 +153,31 @@ public class MainActivity extends Activity {
         pushInsets();
     }
 
+    private float textScale() {
+        return Math.min(1.3f, getResources().getConfiguration().fontScale);
+    }
+
+    private int textZoom() {
+        return Math.round(textScale() * 100);
+    }
+
     private void pushInsets() {
         call(String.format(Locale.US, "insets(%.1f,%.1f,%.1f,%.1f)", top, right, bottom, left));
+    }
+
+    private void pushTextScale() {
+        call(String.format(Locale.US, "textScale(%.3f)", textScale()));
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (web != null) {
+            web.getSettings().setTextZoom(textZoom());
+            hideBars();
+        }
+        pushTextScale();
+        pushInsets();
     }
 
     @SuppressWarnings("deprecation")
@@ -214,6 +242,7 @@ public class MainActivity extends Activity {
         public void onPageFinished(WebView view, String url) {
             ready = true;
             pushInsets();
+            pushTextScale();
         }
 
         @Override

@@ -17,6 +17,7 @@
   let speed = 1;             // only ever changed by test scripts
 
   /* ---------- saving ---------- */
+  let saveWarned = false;
   function readSave() {
     return L.validateSave(P.load('save')) || L.validateSave(P.load('backup'));
   }
@@ -25,7 +26,8 @@
     const text = JSON.stringify(g), old = P.load('save');
     // Keep the last good story: a torn write costs one bout, not a campaign.
     if (old && old !== text && L.validateSave(old)) P.save('backup', old);
-    P.save('save', text);
+    // After the caller's own toast or screen change, so it is not immediately cleared.
+    if (!P.save('save', text) && !saveWarned) { saveWarned = true; setTimeout(() => U.toast('Progress could not be saved. Free up space.', 'laurel'), 0); }
   }
   function saveSettings() { P.save('settings', JSON.stringify(settings)); }
   function applySettings() {
@@ -83,19 +85,51 @@
     draft = { name: D.NAMES[Math.floor(Math.random() * D.NAMES.length)], color: 0, skin: 0, hair: 0, stats: { str: 4, agi: 4, vit: 4, wis: 4 }, points: 8 };
     go('create');
   }
+  function findAct(root, act) {
+    const all = root.querySelectorAll('[data-act]');
+    for (let i = 0; i < all.length; i++) if (all[i].getAttribute('data-act') === act) return all[i];
+    return null;
+  }
+  function focusMemory() {
+    const screen = U.$('screen'), el = document.activeElement;
+    if (!el || el === screen || el === document.body || !screen.contains(el)) return null;
+    const act = el.getAttribute('data-act'), box = el.closest('.stat, .segment, .item, .tonic-card, .chips, .swatches'), near = [];
+    if (box) Array.prototype.forEach.call(box.querySelectorAll('[data-act]'), b => {
+      const a = b.getAttribute('data-act'); if (a && near.indexOf(a) < 0) near.push(a);
+    });
+    const heads = Array.prototype.slice.call(screen.querySelectorAll('h1, h2, h3'));
+    let head = -1;
+    heads.forEach((h, i) => { if (h.compareDocumentPosition(el) & 4) head = i; });
+    return { id: el.id || '', act: act || '', near, head };
+  }
+  function focusRestore(m) {
+    if (!m) return;
+    const screen = U.$('screen'), ok = el => el && screen.contains(el) && !el.disabled;
+    let el = m.id ? document.getElementById(m.id) : null;
+    if (!ok(el)) el = m.act ? findAct(screen, m.act) : null;
+    for (let i = 0; i < m.near.length && !ok(el); i++) el = findAct(screen, m.near[i]);
+    if (!ok(el)) {
+      const heads = screen.querySelectorAll('h1, h2, h3');
+      el = heads[m.head] || heads[0];
+      if (el) el.setAttribute('tabindex', '-1');
+    }
+    if (el) { try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
   function redrawCreate() {
-    const box = document.querySelector('.create .scroll'), top = box ? box.scrollTop : 0;
+    const box = document.querySelector('.create .scroll'), top = box ? box.scrollTop : 0, mem = focusMemory();
     S.create(draft);
     U.$('slot').appendChild(canvas);
     arena.setLook('player', draftLook());
     const again = document.querySelector('.create .scroll'); if (again) again.scrollTop = top;
+    focusRestore(mem);
   }
-  // Re-render in place, keeping the scroll position and the running picture.
+  // Re-render in place, keeping the scroll position, keyboard focus and the running picture.
   function redraw(render) {
-    const box = document.querySelector('#screen .scroll'), top = box ? box.scrollTop : 0;
+    const box = document.querySelector('#screen .scroll'), top = box ? box.scrollTop : 0, mem = focusMemory();
     render();
     mountStageKeep();
     const again = document.querySelector('#screen .scroll'); if (again) again.scrollTop = top;
+    focusRestore(mem);
   }
   function mountStageKeep() { const slot = U.$('slot'); if (slot) { slot.appendChild(canvas); arena.resize(); } }
 
@@ -166,7 +200,7 @@
   function pause() {
     if (mode !== 'combat' || U.modal) return;
     Sound.duck(true);
-    U.open('<p class="eyebrow">Let the crowd wait</p><h2>At your leisure.</h2><p>Leaving returns you to the quarter. Progress is safe; tonics already drunk are not.</p><div class="stack">' +
+    U.open('<p class="eyebrow">Let the crowd wait</p><h2>At your leisure.</h2><p>Yield the bout to return to the quarter. Crowns, gear and progress are safe; the healer takes a small fee and tonics already drunk are not returned.</p><div class="stack">' +
       U.btn('Resume', 'close', { cls: 'primary wide', icon: 'play' }) + '<div class="pair">' + U.btn('Handbook', 'help', { icon: 'book' }) + U.btn('Settings', 'settings', { icon: 'gear' }) + '</div>' + U.btn('Yield this bout', 'yield', { cls: 'wide danger' }) + '</div>', { cls: 'small' });
   }
 
@@ -249,6 +283,7 @@
   document.addEventListener('click', e => {
     const el = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el || el.disabled) return;
+    if (U.modal && !U.$('overlay').contains(el)) return;
     const raw = el.getAttribute('data-act'), i = raw.indexOf(':'), name = i < 0 ? raw : raw.slice(0, i), arg = i < 0 ? undefined : raw.slice(i + 1);
     Sound.unlock();
     if (!QUIET[name]) { Sound.fx('tap'); P.buzz('tick'); }
@@ -259,15 +294,17 @@
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('input', e => {
     const t = e.target;
+    if (U.modal && !U.$('overlay').contains(t)) return;
     if (t.id === 'name') { draft.name = L.cleanName(t.value); return; }
     const key = t.getAttribute('data-slide');
     if (key) { settings[key] = +t.value / 100; t.style.setProperty('--v', t.value + '%'); U.$('out-' + key).textContent = t.value; Sound.setVolume(settings.music, settings.sfx); }
   });
-  document.addEventListener('change', e => { const key = e.target.getAttribute('data-slide'); if (key) { saveSettings(); if (key === 'sfx') Sound.fx('hit'); } });
+  document.addEventListener('change', e => { const t = e.target, key = t.getAttribute('data-slide'); if (key && (!U.modal || U.$('overlay').contains(t))) { saveSettings(); if (key === 'sfx') Sound.fx('hit'); } });
   document.addEventListener('keydown', e => {
-    if (e.target.id === 'name') { if (e.key === 'Enter') e.target.blur(); return; }
     if (e.key === 'Escape') { e.preventDefault(); back(); return; }
-    if (mode === 'combat' && !U.modal && /^[1-9]$/.test(e.key)) B.play(D.ACTIONS[+e.key - 1].id);
+    if (U.modal) return;
+    if (e.target.id === 'name') { if (e.key === 'Enter') e.target.blur(); return; }
+    if (mode === 'combat' && /^[1-9]$/.test(e.key)) B.play(D.ACTIONS[+e.key - 1].id);
   });
   // Tapping the backdrop closes a dialog, as thumbs expect.
   U.$('overlay').addEventListener('click', e => { if (e.target === U.$('overlay')) back(); });
@@ -317,6 +354,7 @@
 
   window.AshLaurel = {
     back, pause: suspend, resume, insets: P.setInsets,
+    textScale(x) { document.documentElement.classList.toggle('text-large', x > 1); },
     // For the scripts in tools/: read-only state and a clock multiplier.
     state: () => ({ mode, modal: U.modal, gladiator: g ? JSON.parse(JSON.stringify(g)) : null, bout: mode === 'combat' && B.bout ? JSON.parse(JSON.stringify(B.bout)) : null, busy: arena.busy, audio: Sound.state, frameMs: frames ? spent / frames : 0, frames }),
     speed(x) { speed = x; }, resetTimer() { spent = frames = 0; }
