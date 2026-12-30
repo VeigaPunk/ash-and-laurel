@@ -58,6 +58,31 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIScroll
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
 
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+            pushTextScale()
+        }
+    }
+
+    /// Capped at 1.3 like Android's textZoom; every accessibility size above large takes the cap.
+    private var textScale: CGFloat {
+        switch traitCollection.preferredContentSizeCategory {
+        case .extraSmall: return 0.85
+        case .small: return 0.9
+        case .medium: return 0.95
+        case .large: return 1
+        case .extraLarge: return 1.12
+        case .extraExtraLarge: return 1.22
+        default: return 1.3
+        }
+    }
+
+    private func pushTextScale() {
+        let scale = textScale
+        web?.evaluateJavaScript("document.documentElement.style.setProperty('--text-scale', '\(scale)'); window.AshLaurel && AshLaurel.textScale(\(scale))")
+    }
+
     private func load() {
         let content = web.configuration.userContentController
         content.removeAllUserScripts()
@@ -87,6 +112,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIScroll
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         Log.shell.notice("web: loaded")
         webView.scrollView.pinchGestureRecognizer?.isEnabled = false
+        pushTextScale()
     }
 
     /// iOS may kill the page's process for memory; the game autosaves, so a fresh page picks up from there.

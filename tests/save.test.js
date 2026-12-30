@@ -1,5 +1,5 @@
 'use strict';
-const test = require('node:test'), assert = require('node:assert/strict');
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const L = require('../app/src/main/assets/www/js/logic.js');
 const good = extra => JSON.parse(JSON.stringify(Object.assign(L.newGladiator({ name: 'Rook', seed: 5 }), extra)));
 
@@ -38,4 +38,41 @@ test('settings fall back field by field', () => {
   const s = L.validateSettings('{"music":7,"sfx":"loud","haptics":false,"brisk":1}');
   assert.equal(s.music, 1); assert.equal(s.sfx, .8); assert.equal(s.haptics, false); assert.equal(s.brisk, false);
   assert.equal(L.validateSettings(null, { reducedMotion: true }).reducedMotion, true);
+});
+
+function loadPlatform(nativeBridge, localStorage) {
+  const window = { localStorage };
+  if (nativeBridge) window.AndroidBridge = nativeBridge;
+  const code = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/www/js/platform.js'), 'utf8');
+  return vm.runInNewContext(code + '\nALPlatform;', { window });
+}
+
+test('a failed native disk write reports failure instead of pretending to save', () => {
+  const stored = {};
+  const ls = { getItem: k => stored[k] || null, setItem(k, v) { stored[k] = v; } };
+  const P = loadPlatform({ load: () => '', save: () => false }, ls);
+  assert.equal(P.save('save', '{"version":2}'), false);
+  assert.deepEqual(stored, {}, 'a failed native commit is not hidden by a browser-storage copy');
+});
+
+test('native saves returning true or nothing (the published bridge) still count as saved', () => {
+  for (const result of [true, undefined]) {
+    let written = null;
+    const P = loadPlatform({ load: k => (k === 'save' && written) || '', save(k, v) { written = v; return result; } }, { getItem: () => null, setItem() { throw new Error('should not use localStorage'); } });
+    const text = JSON.stringify(good({ progress: 12, gold: 88 }));
+    assert.equal(P.save('save', text), true);
+    assert.equal(written, text);
+    assert.equal(L.validateSave(P.load('save')).progress, 12, 'published save format still loads');
+  }
+});
+
+test('a native bridge that throws falls back to browser storage, and browser quota failures report false', () => {
+  const stored = {};
+  const ls = { getItem: k => stored[k] || null, setItem(k, v) { stored[k] = v; } };
+  const throwing = { load() { throw new Error('bridge gone'); }, save() { throw new Error('bridge gone'); } };
+  assert.equal(loadPlatform(throwing, ls).save('save', 'kept'), true);
+  assert.equal(stored['ash-laurel.save'], 'kept');
+
+  const full = { getItem: () => null, setItem() { throw new Error('quota'); } };
+  assert.equal(loadPlatform(null, full).save('save', 'kept'), false);
 });

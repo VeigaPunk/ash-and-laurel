@@ -41,8 +41,8 @@ final class AndroidBridge {
     /** Written straight to disk: we are off the UI thread and a story is small. */
     @JavascriptInterface
     @android.annotation.SuppressLint("ApplySharedPref")
-    public void save(String key, String value) {
-        store.edit().putString(key, value).commit();
+    public boolean save(String key, String value) {
+        return store.edit().putString(key, value).commit();
     }
 
     @JavascriptInterface

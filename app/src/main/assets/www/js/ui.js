@@ -16,7 +16,7 @@ const ALUI = (function (D, L, A, icon) {
     return '<button type="button" class="btn ' + (o.cls || '') + '" data-act="' + act + '"' + (o.disabled ? ' disabled' : '') + (o.label ? ' aria-label="' + esc(o.label) + '"' : '') + '>' +
       (o.icon ? icon(o.icon) : '') + (text ? '<span>' + text + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</span>' : '') + '</button>';
   }
-  const iconBtn = (name, act, label, cls) => '<button type="button" class="icon-btn ' + (cls || '') + '" data-act="' + act + '" aria-label="' + esc(label) + '">' + icon(name) + '</button>';
+  const iconBtn = (name, act, label, cls, disabled) => '<button type="button" class="icon-btn ' + (cls || '') + '" data-act="' + act + '" aria-label="' + esc(label) + '"' + (disabled ? ' disabled' : '') + '>' + icon(name) + '</button>';
 
   function mount(cls, html) {
     const s = $('screen');
@@ -36,19 +36,45 @@ const ALUI = (function (D, L, A, icon) {
     stack.push({ html, o });
     show();
   }
+  function focusEl(el) { if (el) { try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }
   function show() {
-    const el = $('overlay'), top = stack[stack.length - 1];
+    const el = $('overlay'), screen = $('screen'), top = stack[stack.length - 1];
     if (!top) {
       el.hidden = true; el.innerHTML = '';
-      if (restore && document.contains(restore)) { try { restore.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
+      screen.removeAttribute('inert');
+      screen.removeAttribute('aria-hidden');
+      if (restore && restore !== document.body && document.contains(restore) && !restore.disabled) focusEl(restore);
       restore = null;
       return;
     }
     el.hidden = false;
     el.innerHTML = '<div class="modal ' + top.o.cls + '" role="dialog" aria-modal="true" tabindex="-1">' + top.html + '</div>';
-    if (top.o.ready) top.o.ready(el.firstChild);
-    try { el.firstChild.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    const box = el.firstChild, h = box.querySelector('h1, h2');
+    if (h) { h.id = 'modal-title'; box.setAttribute('aria-labelledby', h.id); }
+    if (top.o.ready) top.o.ready(box);
+    focusEl(box);
+    if (screen.contains(document.activeElement)) document.activeElement.blur();
+    screen.setAttribute('inert', '');
+    screen.setAttribute('aria-hidden', 'true');
   }
+
+  const focusables = box => Array.prototype.slice.call(box.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(el => el.getClientRects().length > 0);
+  document.addEventListener('keydown', e => {
+    if (!stack.length || e.key !== 'Tab') return;
+    const box = document.querySelector('#overlay .modal');
+    if (!box) return;
+    const items = focusables(box), active = document.activeElement;
+    if (!items.length) { e.preventDefault(); focusEl(box); return; }
+    const first = items[0], last = items[items.length - 1];
+    if (!box.contains(active) || active === box) { e.preventDefault(); focusEl(e.shiftKey ? last : first); }
+    else if (e.shiftKey && active === first) { e.preventDefault(); focusEl(last); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); focusEl(first); }
+  });
+  document.addEventListener('focusin', e => {
+    if (!stack.length) return;
+    const box = document.querySelector('#overlay .modal');
+    if (box && !box.contains(e.target)) focusEl(box);
+  });
   function close() { stack.pop(); show(); }
   function closeAll() { stack.length = 0; show(); }
   function back() {
