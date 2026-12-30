@@ -1,0 +1,21 @@
+{
+  "tag": "v1.0.1",
+  "title": "Ash & Laurel 1.0.1",
+  "notes": "Installs over 1.0.0 and keeps your saved gladiator.\n\n## What is new\n\n- Text grows with the font size of your phone, up to 1.3 times.\n- After a heavy strike misses, the forecast shows the stronger reply before it lands.\n- The pause dialog says what yielding costs.\n- The study bonus is a whole number.\n- The game tells you when the phone has no space left to save.\n- Buttons that cannot be used are switched off, and their labels follow health and stamina.\n- Screen readers read dialogs, the newest line of the fight and the opponent's next move, each once. Keyboard and switch focus stays where it was.\n- On Android 10 with gestures, the bottom buttons sit above the swipe area.\n\n## iPhone\n\n- Dialogs block what lies under them, also for VoiceOver.\n- Text follows the Larger Text setting of iOS, up to 1.3 times.\n\n`ash-and-laurel-1.0.1.ipa` is the iPhone and iPad version, for iOS 16.0 or later. Install it with SideStore, AltStore or Sideloadly, which sign it with your own Apple ID; with a free Apple ID it has to be refreshed every 7 days. It was tested on the iPhone simulator, not yet on a real iPhone.\n\nSHA-256:\n- `ash-and-laurel-1.0.1.apk`: `304b56a4f1d86713973b2c8a70888646a5ea47db7661b28b0caa2d474c334880`\n- `ash-and-laurel-1.0.1.ipa`: `53f85d971f92047047fc7e0ffedc5fd21fddac45f4434e95580c438c5d1bf6e9`\n",
+  "files": [
+    {
+      "name": "ash-and-laurel-1.0.1.apk",
+      "branch": "main",
+      "path": "dist/ash-and-laurel-1.0.1.apk",
+      "sha256": "304b56a4f1d86713973b2c8a70888646a5ea47db7661b28b0caa2d474c334880"
+    }
+  ],
+  "ipas": [
+    {
+      "run": 52831752642,
+      "artifact": "ash-and-laurel-ipa",
+      "name": "ash-and-laurel-1.0.1.ipa",
+      "sha256": "53f85d971f92047047fc7e0ffedc5fd21fddac45f4434e95580c438c5d1bf6e9"
+    }
+  ]
+}
